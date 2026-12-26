@@ -50,6 +50,12 @@ internal sealed partial class MainForm : Form
     internal Action<string> OpenPage { get; set; } = static address => Process.Start("explorer.exe", $"\"{address}\"").Dispose();
 
     /// <inheritdoc />
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        Bounds = WindowPlace.Fit(Bounds, Screen.FromControl(this).WorkingArea);
+    }
+
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
         switch (keyData)

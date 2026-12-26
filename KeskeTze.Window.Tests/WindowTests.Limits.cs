@@ -216,6 +216,17 @@ public sealed partial class WindowTests
         return (0.2126 * Linear(colour.R)) + (0.7152 * Linear(colour.G)) + (0.0722 * Linear(colour.B));
     }
 
+    [Fact]
+    public void ItOpensInsideTheScreen()
+    {
+        using var window = Open(ready: false);
+        window.Read(() =>
+        {
+            Assert.True(Screen.FromControl(window.Main).WorkingArea.Contains(window.Main.Bounds), $"The window is at {window.Main.Bounds}");
+            return true;
+        });
+    }
+
     [Theory]
     [InlineData("es", false)]
     [InlineData("en", false)]
