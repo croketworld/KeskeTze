@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <!-- The messages are also written after Ctrl+C, so they do not get its token. -->
+    <NoWarn>$(NoWarn);CA2016</NoWarn>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>kesketze</ToolCommandName>
+    <PackageId>CroketWorld.KeskeTze</PackageId>
+    <Description>Shows what each process and service of Windows is, and stops the ones that you choose.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="..\README.md" Pack="true" PackagePath="\" Visible="false" />
+    <ProjectReference Include="../KeskeTze.Core/KeskeTze.Core.csproj" />
+    <InternalsVisibleTo Include="KeskeTze.Tests" />
+  </ItemGroup>
+</Project>
