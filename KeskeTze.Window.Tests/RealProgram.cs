@@ -34,19 +34,22 @@ internal sealed class RealProgram : IDisposable
 
     public Rectangle Place => PlaceOf(Handle);
 
-    public IReadOnlyList<(string Text, Rectangle Place)> Controls
+    public IReadOnlyList<(string Text, Rectangle Place)> Controls => ControlsOf(Handle);
+
+    public static void Click(Rectangle place) => RealMouse.Click(new Point(place.Left + (place.Width / 2), place.Top + (place.Height / 2)));
+
+    /// <summary>Waits for a dialog in front of the window.</summary>
+    public (Rectangle Place, IReadOnlyList<(string Text, Rectangle Place)> Controls) Dialog()
     {
-        get
+        nint dialog = 0;
+        Until(() =>
         {
-            List<(string, Rectangle)> controls = [];
-            NativeMethods.EnumChildWindows(Handle, (child, _) =>
-            {
-                if (NativeMethods.IsWindowVisible(child))
-                    controls.Add((TextOf(child), PlaceOf(child)));
-                return true;
-            }, 0);
-            return controls;
-        }
+            dialog = NativeMethods.GetForegroundWindow();
+            _ = NativeMethods.GetWindowThreadProcessId(dialog, out var owner);
+            return owner == _process.Id && dialog != Handle;
+        }, "a dialog");
+        Thread.Sleep(500);
+        return (PlaceOf(dialog), ControlsOf(dialog));
     }
 
     public (string Text, Rectangle Place) Find(params string[] texts)
@@ -94,6 +97,18 @@ internal sealed class RealProgram : IDisposable
         throw new TimeoutException($"Waited in vain for: {what}.");
     }
 
+    private static List<(string Text, Rectangle Place)> ControlsOf(nint window)
+    {
+        List<(string, Rectangle)> controls = [];
+        NativeMethods.EnumChildWindows(window, (child, _) =>
+        {
+            if (NativeMethods.IsWindowVisible(child))
+                controls.Add((TextOf(child), PlaceOf(child)));
+            return true;
+        }, 0);
+        return controls;
+    }
+
     private static string TextOf(nint window)
     {
         var text = new char[1024];
@@ -118,6 +133,8 @@ internal sealed class RealProgram : IDisposable
 
         [DllImport("user32.dll")] internal static extern nint SetThreadDpiAwarenessContext(nint context);
         [DllImport("user32.dll")] internal static extern int GetDpiForWindow(nint window);
+        [DllImport("user32.dll")] internal static extern nint GetForegroundWindow();
+        [DllImport("user32.dll")] internal static extern int GetWindowThreadProcessId(nint window, out int processId);
         [DllImport("user32.dll")] internal static extern int GetSystemMetrics(int index);
         [DllImport("user32.dll")] internal static extern bool EnumChildWindows(nint parent, Each each, nint data);
         [DllImport("user32.dll")] internal static extern bool IsWindowVisible(nint window);

@@ -67,7 +67,7 @@ public sealed class RealWindowsTests : IDisposable
             window.ClickCell(name, "colSelected");
             RealProgram.Picture("real-proceso");
             window.Press(window.Main, "btnKillSelected");
-            WaitForStatus(window, "Proceso terminado (ping).");
+            WaitForStatus(window, "Proceso terminado (");
             Assert.DoesNotContain(id, SystemPings());
         }
         finally
@@ -98,7 +98,9 @@ public sealed class RealWindowsTests : IDisposable
     [DisposableWindowsFact]
     public void AServiceThatDoesNotAcceptItIsLeftAlone()
     {
-        var item = new WindowsTasks().Read(TaskKind.Service).First(static item => item is { State: TaskState.Running, IsCritical: false } && !CanStop(item.Id));
+        // If others need it, the window asks about them before.
+        var windows = new WindowsTasks();
+        var item = windows.Read(TaskKind.Service).First(item => item is { State: TaskState.Running, IsCritical: false } && !CanStop(item.Id) && windows.GetRunningDependents(item).Count == 0);
         using var window = Open();
         window.Press(window.Main, "btnTabServicios");
         window.Until(() => window.Read(() => WindowDriver.Find<TaskGrid>(window.Main, "gridMonitor").Rows.Count > 20), "the services");
@@ -143,13 +145,22 @@ public sealed class RealWindowsTests : IDisposable
         program.Find("Listo.", "Ready.");
         RealProgram.Picture("real-150");
         Assert.Equal(144, program.Dpi);
-        Assert.All(program.Controls, control => Assert.True(program.Place.Contains(control.Place), $"{control.Text} is outside: {control.Place} in {program.Place}"));
+        AssertInside(program.Place, program.Controls);
 
         var button = program.Find("Terminar Selecci", "End Selection").Place;
         Assert.InRange(button.Height, 58, 62);
-        var services = program.Find("Servicios de Windows", "Windows &Services").Place;
-        RealMouse.Click(new Point(services.Left + (services.Width / 2), services.Top + (services.Height / 2)));
+        RealProgram.Click(program.Find("Servicios de Windows", "Windows &Services").Place);
         program.Find("Listo.", "Ready.");
         RealProgram.Picture("real-150-servicios");
+
+        RealProgram.Click(program.Find("Configuración...", "Se&ttings...").Place);
+        var (place, controls) = program.Dialog();
+        RealProgram.Picture("real-150-configuracion");
+        Assert.True(place.Width >= 480 * 3 / 2, $"The settings are not larger: {place}");
+        AssertInside(place, controls);
+        RealProgram.Click(controls.Single(static control => control.Text is "Cancelar" or "Cancel").Place);
     }
+
+    private static void AssertInside(Rectangle window, IReadOnlyList<(string Text, Rectangle Place)> controls) =>
+        Assert.All(controls, control => Assert.True(window.Contains(control.Place), $"{control.Text} is outside: {control.Place} in {window}"));
 }

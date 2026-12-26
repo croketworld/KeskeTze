@@ -53,7 +53,9 @@ internal sealed partial class MainForm : Form
     protected override void OnLoad(EventArgs e)
     {
         base.OnLoad(e);
-        Bounds = WindowPlace.Fit(Bounds, Screen.FromControl(this).WorkingArea);
+        var free = Screen.FromControl(this).WorkingArea;
+        MinimumSize = new Size(Math.Min(MinimumSize.Width, free.Width), Math.Min(MinimumSize.Height, free.Height));
+        Bounds = WindowPlace.Fit(Bounds, free);
     }
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)

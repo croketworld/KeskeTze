@@ -23,9 +23,13 @@ internal sealed class SettingsForm : Form
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(showSupport);
         _settings = settings;
+
+        // Until the end, so that the scale of the screen also reaches the controls.
+        SuspendLayout();
         Name = "SettingsForm";
         Text = Local.T("Configuración", "Settings");
         AutoScaleMode = AutoScaleMode.Dpi;
+        AutoScaleDimensions = new SizeF(96, 96);
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MinimizeBox = MaximizeBox = ShowInTaskbar = false;
@@ -42,6 +46,8 @@ internal sealed class SettingsForm : Form
         _language.SelectedIndex = Local.IsSpanish ? 0 : 1;
         _support.Click += (_, _) => showSupport();
         BuildLayout();
+        ResumeLayout(performLayout: false);
+        PerformLayout();
     }
 
     /// <summary>Gets what the user has chosen.</summary>
