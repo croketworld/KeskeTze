@@ -1,13 +1,7 @@
 <Solution>
-  <Folder Name="/0-Externa/">
-    <Project Path="Crkw.BL.KeskeTzeLib/Crkw.BL.KeskeTzeLib.vbproj" />
-  </Folder>
-  <Folder Name="/00-Archivos/">
-    <File Path="ToDo.md" />
-  </Folder>
-  <Folder Name="/1-Interna/">
-    <Project Path="KeskeTzeBLLibrary/KeskeTzeBLLibrary.vbproj" />
-    <Project Path="KeskeTzeModelLibrary/KeskeTzeModelLibrary.vbproj" />
-  </Folder>
-  <Project Path="KeskeTze/KeskeTze.vbproj" />
+  <Project Path="KeskeTze.CLI/KeskeTze.CLI.csproj" />
+  <Project Path="KeskeTze.Core/KeskeTze.Core.csproj" />
+  <Project Path="KeskeTze/KeskeTze.csproj" />
+  <Project Path="KeskeTze.Tests/KeskeTze.Tests.csproj" />
+  <Project Path="KeskeTze.Window.Tests/KeskeTze.Window.Tests.csproj" />
 </Solution>
