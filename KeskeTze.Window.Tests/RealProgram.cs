@@ -1,0 +1,127 @@
+using System.Diagnostics;
+using System.Drawing.Imaging;
+using System.Runtime.InteropServices;
+
+namespace KeskeTze.Window.Tests;
+
+/// <summary>The program itself, KeskeTze.exe, seen from outside. The places are in real pixels.</summary>
+internal sealed class RealProgram : IDisposable
+{
+    private const uint GetText = 0xD;
+    private const nint PerMonitor = -4;
+
+    private readonly nint _awareness = NativeMethods.SetThreadDpiAwarenessContext(PerMonitor);
+    private readonly Process _process;
+
+    public RealProgram()
+    {
+        if (!RealMouse.IsAllowed)
+            throw new InvalidOperationException("The program is only opened in a Windows that is thrown away.");
+        _process = Process.Start(new ProcessStartInfo(FilePath) { UseShellExecute = false })!;
+        Until(() =>
+        {
+            _process.Refresh();
+            return _process.MainWindowHandle != 0;
+        }, "the window");
+        Handle = _process.MainWindowHandle;
+    }
+
+    public static string FilePath => Path.Combine(AppContext.BaseDirectory, "KeskeTze.exe");
+
+    public nint Handle { get; }
+
+    public int Dpi => NativeMethods.GetDpiForWindow(Handle);
+
+    public Rectangle Place => PlaceOf(Handle);
+
+    public IReadOnlyList<(string Text, Rectangle Place)> Controls
+    {
+        get
+        {
+            List<(string, Rectangle)> controls = [];
+            NativeMethods.EnumChildWindows(Handle, (child, _) =>
+            {
+                if (NativeMethods.IsWindowVisible(child))
+                    controls.Add((TextOf(child), PlaceOf(child)));
+                return true;
+            }, 0);
+            return controls;
+        }
+    }
+
+    public (string Text, Rectangle Place) Find(params string[] texts)
+    {
+        (string Text, Rectangle Place) found = default;
+        Until(() =>
+        {
+            found = Controls.FirstOrDefault(control => texts.Any(text => control.Text.Contains(text, StringComparison.Ordinal)));
+            return found.Text is not null;
+        }, string.Join(" / ", texts));
+        return found;
+    }
+
+    /// <summary>Saves the whole screen if the variable KESKETZE_PICTURES names a folder.</summary>
+    public static void Picture(string name)
+    {
+        if (Environment.GetEnvironmentVariable("KESKETZE_PICTURES") is not { Length: > 0 } folder)
+            return;
+        var size = new Size(NativeMethods.GetSystemMetrics(0), NativeMethods.GetSystemMetrics(1));
+        using var picture = new Bitmap(size.Width, size.Height);
+        using (var graphics = Graphics.FromImage(picture))
+            graphics.CopyFromScreen(Point.Empty, Point.Empty, size);
+        picture.Save(Path.Combine(folder, name + ".png"), ImageFormat.Png);
+    }
+
+    public void Dispose()
+    {
+        _process.CloseMainWindow();
+        if (!_process.WaitForExit(10_000))
+            _process.Kill();
+        _process.Dispose();
+        NativeMethods.SetThreadDpiAwarenessContext(_awareness);
+    }
+
+    private void Until(Func<bool> condition, string what)
+    {
+        for (var clock = Stopwatch.StartNew(); clock.Elapsed.TotalSeconds < 30; Thread.Sleep(100))
+        {
+            Assert.False(_process.HasExited, $"The program ended by itself while waiting for: {what}.");
+            if (condition())
+                return;
+        }
+
+        Picture("fallo");
+        throw new TimeoutException($"Waited in vain for: {what}.");
+    }
+
+    private static string TextOf(nint window)
+    {
+        var text = new char[1024];
+        return new string(text, 0, (int)NativeMethods.SendMessage(window, GetText, text.Length, text));
+    }
+
+    private static Rectangle PlaceOf(nint window)
+    {
+        NativeMethods.GetWindowRect(window, out var sides);
+        return Rectangle.FromLTRB(sides.Left, sides.Top, sides.Right, sides.Bottom);
+    }
+
+    private static class NativeMethods
+    {
+        internal delegate bool Each(nint window, nint data);
+
+        [StructLayout(LayoutKind.Sequential)]
+        internal struct Sides
+        {
+            public int Left, Top, Right, Bottom;
+        }
+
+        [DllImport("user32.dll")] internal static extern nint SetThreadDpiAwarenessContext(nint context);
+        [DllImport("user32.dll")] internal static extern int GetDpiForWindow(nint window);
+        [DllImport("user32.dll")] internal static extern int GetSystemMetrics(int index);
+        [DllImport("user32.dll")] internal static extern bool EnumChildWindows(nint parent, Each each, nint data);
+        [DllImport("user32.dll")] internal static extern bool IsWindowVisible(nint window);
+        [DllImport("user32.dll")] internal static extern bool GetWindowRect(nint window, out Sides sides);
+        [DllImport("user32.dll", EntryPoint = "SendMessageW", CharSet = CharSet.Unicode)] internal static extern nint SendMessage(nint window, uint message, nint size, [Out] char[] text);
+    }
+}

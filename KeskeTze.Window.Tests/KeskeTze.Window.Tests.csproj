@@ -16,5 +16,7 @@
     <Using Include="Xunit" />
     <Compile Include="../KeskeTze.Tests/FakeSystem.cs" />
     <Compile Include="../KeskeTze.Tests/TemporaryFolder.cs" />
+    <Compile Include="../KeskeTze.Tests/DisposableWindowsFactAttribute.cs" />
+    <Compile Include="../KeskeTze.Tests/RealBrowser.cs" />
   </ItemGroup>
 </Project>

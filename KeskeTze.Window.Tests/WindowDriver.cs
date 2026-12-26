@@ -10,7 +10,7 @@ using KeskeTze.Core;
 
 namespace KeskeTze.Window.Tests;
 
-/// <summary>Opens the program and uses it as a person would: every click is a mouse message for its control.</summary>
+/// <summary>Opens the program and uses it as a person would: every click is a mouse message for its control, or the real mouse if <see cref="RealMouse.IsAllowed"/>.</summary>
 internal sealed partial class WindowDriver : IDisposable
 {
     private const uint MouseMove = 0x200, ButtonDown = 0x201, ButtonUp = 0x202, DoubleClick = 0x203, Command = 0x111;
@@ -253,6 +253,12 @@ internal sealed partial class WindowDriver : IDisposable
     private void PostClick(nint window, Point point, bool twice = false)
     {
         Uncover(window, point);
+        if (RealMouse.IsAllowed)
+        {
+            RealMouse.Click(Read(() => Control.FromHandle(window)!.PointToScreen(point)), twice);
+            return;
+        }
+
         nint position = (point.Y << 16) | (point.X & 0xFFFF);
         (uint Message, nint Keys)[] click = [(MouseMove, 0), (ButtonDown, 1), (ButtonUp, 0)];
         (uint Message, nint Keys)[] messages = twice ? [.. click, (DoubleClick, 1), (ButtonUp, 0)] : click;
