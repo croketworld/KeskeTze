@@ -3,6 +3,7 @@ using System.Globalization;
 using System.ServiceProcess;
 using KeskeTze.Core;
 using KeskeTze.Tests;
+using TimeoutException = System.TimeoutException;
 
 namespace KeskeTze.Window.Tests;
 
