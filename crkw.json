@@ -1,0 +1,21 @@
+{
+  "code": "kesketze",
+  "name": "KeskeTze",
+  "kind": "Tool",
+  "pricing": "FreeOpenSource",
+  "repository": "croketworld/KeskeTze",
+  "guide": {
+    "es-ES": "docs/manual/es.md",
+    "en-GB": "docs/manual/en.md"
+  },
+  "texts": {
+    "es-ES": {
+      "tagline": "Explica qué es cada proceso y servicio de Windows, y termina los que elijas.",
+      "description": "Dice para qué sirve cada proceso o servicio, quién lo hace y qué archivo usa. Lo que Windows necesita para funcionar no se puede terminar. Tiene una ventana y un programa de consola."
+    },
+    "en-GB": {
+      "tagline": "Explains what each Windows process and service is, and ends the ones you choose.",
+      "description": "It says what each process or service is for, who makes it and which file it uses. What Windows needs in order to work cannot be ended. It has a window and a console program."
+    }
+  }
+}
