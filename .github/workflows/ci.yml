@@ -5,7 +5,7 @@ permissions:
 
 on:
   push:
-    branches: [ master, Dev ]
+    branches: [ master, Dev, 'try/**' ]
   pull_request:
     branches: [ master, Dev ]
 
@@ -29,11 +29,34 @@ jobs:
         run: dotnet build KeskeTze.slnx --configuration Release
 
       - name: Test the library and the console
+        env:
+          KESKETZE_DISPOSABLE_WINDOWS: 1
         run: dotnet test KeskeTze.Tests --configuration Release --no-build
 
       - name: Test the window
         if: runner.os == 'Windows'
         run: dotnet test KeskeTze.Window.Tests --configuration Release --no-build
+
+      - name: Give the screen a usual size
+        if: runner.os == 'Windows'
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+
+      - name: Test the window with the real mouse, tasks and browser
+        if: runner.os == 'Windows'
+        env:
+          KESKETZE_DISPOSABLE_WINDOWS: 1
+          KESKETZE_PICTURES: ${{ github.workspace }}\pictures
+        run: |
+          New-Item -ItemType Directory pictures | Out-Null
+          dotnet test KeskeTze.Window.Tests --configuration Release --no-build --logger "console;verbosity=normal"
+
+      - name: Keep the pictures
+        if: always() && runner.os == 'Windows'
+        uses: actions/upload-artifact@v6
+        with:
+          name: pictures
+          path: pictures
+          if-no-files-found: ignore
 
       - name: Pack the console program
         run: dotnet pack KeskeTze.CLI --configuration Release --output artifacts

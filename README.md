@@ -112,7 +112,7 @@ dotnet build KeskeTze.slnx --configuration Release
 dotnet test KeskeTze.Tests --configuration Release
 ```
 
-`KeskeTze.Window.Tests` abre la ventana mientras dura, con procesos simulados. La prueba que detiene un servicio real solo funciona con `KESKETZE_DISPOSABLE_WINDOWS=1`: úsala en un Windows desechable, como Windows Sandbox.
+`KeskeTze.Window.Tests` abre la ventana mientras dura, con procesos simulados. Las que usan procesos, servicios, ratón, navegador y escala de verdad solo funcionan con `KESKETZE_DISPOSABLE_WINDOWS=1`: úsalas en un Windows desechable, como Windows Sandbox. GitHub las pasa en cada cambio.
 
 | Carpeta | Contenido |
 | --- | --- |
@@ -237,7 +237,7 @@ dotnet build KeskeTze.slnx --configuration Release
 dotnet test KeskeTze.Tests --configuration Release
 ```
 
-`KeskeTze.Window.Tests` opens the window while it lasts, with simulated processes. The test that stops a real service only works with `KESKETZE_DISPOSABLE_WINDOWS=1`: use it in a Windows that you can throw away, such as Windows Sandbox.
+`KeskeTze.Window.Tests` opens the window while it lasts, with simulated processes. The ones with the real processes, services, mouse, browser and scale only work with `KESKETZE_DISPOSABLE_WINDOWS=1`: use them in a Windows that you can throw away, such as Windows Sandbox. GitHub runs them in every change.
 
 | Folder | Contents |
 | --- | --- |

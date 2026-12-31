@@ -48,6 +48,8 @@ internal sealed partial class MainForm
     [SuppressMessage("Reliability", "CA2000", Justification = "The parent controls own and dispose the panels.")]
     private void BuildLayout()
     {
+        // Until the end, so that the scale of the screen also reaches the controls.
+        SuspendLayout();
         Name = "MainForm";
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScaleDimensions = new SizeF(96, 96);
@@ -84,6 +86,8 @@ internal sealed partial class MainForm
         content.SetColumnSpan(_status, 3);
         content.Layout += (_, _) => FitSearch(content);
         Controls.AddRange([content, sections, header]);
+        ResumeLayout(performLayout: false);
+        PerformLayout();
     }
 
     /// <summary>In a small window the search box gives its place to the buttons.</summary>
